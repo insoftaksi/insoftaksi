@@ -13,56 +13,16 @@ jobs:
       - name: Kodi yuklab olish
         uses: actions/checkout@v4
 
-      - name: Python o'rnatish
-        uses: actions/setup-python@v5
+      - name: Buildozer orqali APK yig'ish
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
         with:
-          python-version: '3.10'
-
-      - name: Kerakli tizim paketlarini o'rnatish
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            python3-pip \
-            build-essential \
-            git \
-            python3-dev \
-            ffmpeg \
-            libsdl2-dev \
-            libsdl2-image-dev \
-            libsdl2-mixer-dev \
-            libsdl2-ttf-dev \
-            libportmidi-dev \
-            libswscale-dev \
-            libavformat-dev \
-            libavcodec-dev \
-            zlib1g-dev \
-            libgstreamer1.0 \
-            gstreamer1.0-plugins-base \
-            gstreamer1.0-plugins-good \
-            openjdk-17-jdk \
-            unzip \
-            zip \
-            autoconf \
-            libtool \
-            pkg-config \
-            libffi-dev \
-            libssl-dev \
-            automake \
-            cmake
-
-      - name: Buildozer va Cython o'rnatish
-        run: |
-          pip install --upgrade pip
-          pip install buildozer==1.5.0 cython==0.29.36 virtualenv
-
-      - name: APK yig'ish (Buildozer)
-        run: |
-          export PATH=$PATH:~/.local/bin
-          yes | buildozer -v android debug
+          command: buildozer android debug
+          buildozer_version: stable
 
       - name: Tayyor APK faylni yuklash
         uses: actions/upload-artifact@v4
         with:
           name: insoftaksi-apk
-          path: bin/*.apk
+          path: ${{ steps.buildozer.outputs.filename }}
           
