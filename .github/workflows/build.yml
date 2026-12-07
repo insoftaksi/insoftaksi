@@ -1,4 +1,4 @@
-name: Build APK
+name: Build HTML to APK
 
 on:
   push:
@@ -10,31 +10,33 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Kodi yuklab olish
+      - name: Fayllarni olish
         uses: actions/checkout@v4
 
-      - name: Python o'rnatish
-        uses: actions/setup-python@v5
+      - name: Node.js o'rnatish
+        uses: actions/setup-node@v4
         with:
-          python-version: '3.11'
+          node-version: '20'
 
-      - name: Tizim paketlarini o'rnatish
+      - name: Capacitor orqali Android loyiha tuzish
         run: |
-          sudo apt update
-          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake
+          mkdir www
+          cp index.html www/
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Insof Taksi" "uz.insoftaksi.app" --web-dir www
+          npx cap add android
+          npx cap sync
 
-      - name: Buildozer o'rnatish
+      - name: Tayyor APK yig'ish
         run: |
-          pip install --upgrade pip
-          pip install buildozer==1.5.0 cython==0.29.33 virtualenv
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-      - name: APK yig'ish
-        run: |
-          yes | buildozer -v android debug
-
-      - name: Tayyor APK faylni yuklash
+      - name: APK faylni yuklash
         uses: actions/upload-artifact@v4
         with:
           name: insoftaksi-apk
-          path: bin/*.apk
+          path: android/app/build/outputs/apk/debug/*.apk
           
