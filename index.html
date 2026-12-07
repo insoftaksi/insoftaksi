@@ -3,278 +3,529 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>INSOF TAKSI — 24/7 Xizmat</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
+  <title>INSOF TAKSI — Haydovchi & Dispetcher</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body, html { height: 100%; width: 100%; overflow: hidden; background: #f3f4f6; }
-
-    #map {
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      z-index: 1;
+    :root {
+      --bg: #0b1120;
+      --card: #161f33;
+      --card-2: #1e293b;
+      --accent: #facc15;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
 
-    .top-bar {
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      right: 16px;
+    header {
       background: #111827;
-      color: #fff;
-      padding: 14px 18px;
-      border-radius: 16px;
+      padding: 15px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 1000;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      border-bottom: 2px solid var(--accent);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-    .top-bar .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 16px;
-      color: #facc15;
-    }
-    .top-bar .status {
-      font-size: 13px;
-      font-weight: 600;
-      color: #f9fafb;
+    header h1 { font-size: 18px; color: var(--accent); font-weight: 800; }
+    header span { font-size: 11px; background: rgba(250,204,21,0.15); color: var(--accent); padding: 4px 8px; border-radius: 8px; font-weight: 700; }
+
+    .container { max-width: 500px; margin: 0 auto; padding: 14px; }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
     }
 
-    .bottom-sheet {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
-      padding: 18px 18px 24px;
-      z-index: 1000;
-      box-shadow: 0 -8px 25px rgba(0,0,0,0.12);
-    }
-    .drag-handle {
-      width: 40px;
-      height: 4px;
-      background: #e5e7eb;
-      border-radius: 4px;
-      margin: 0 auto 14px;
-    }
-
-    .input-group {
-      display: flex;
-      align-items: center;
-      background: #f3f4f6;
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      margin-right: 12px;
-      flex-shrink: 0;
-    }
-    .dot-red { background: #ef4444; }
-    .dot-blue { background: #2563eb; }
-    .input-group input {
-      border: none;
-      background: transparent;
-      width: 100%;
-      font-size: 15px;
-      color: #111827;
-      outline: none;
-    }
-
-    .tariff-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 14px 0 16px;
-    }
-    .tariff-card {
-      background: #ffffff;
-      border: 1.5px solid #e5e7eb;
-      border-radius: 14px;
-      padding: 10px 6px;
-      text-align: center;
-    }
-    .tariff-card.active {
-      border: 2px solid #facc15;
-      background: #fefce8;
-    }
-    .tariff-card .title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #111827;
-      margin-bottom: 3px;
-    }
-    .tariff-card .price {
-      font-size: 13px;
-      font-weight: 600;
-      color: #4b5563;
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr;
-      gap: 10px;
-    }
     .btn {
-      padding: 16px 12px;
+      width: 100%;
+      padding: 14px;
       border: none;
-      border-radius: 16px;
+      border-radius: 12px;
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       text-decoration: none;
+      transition: 0.15s;
     }
-    .btn-call {
+    .btn:active { transform: scale(0.98); }
+    .btn-yellow { background: var(--accent); color: #0f172a; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-gray { background: var(--card-2); color: var(--text); border: 1px solid #334155; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; width: auto; }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0b1120;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    input[type="file"] { padding: 10px; font-size: 13px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
       background: #111827;
-      color: #facc15;
+      display: flex;
+      border-top: 1px solid #1e293b;
+      z-index: 200;
     }
-    .btn-order {
-      background: #facc15;
-      color: #111827;
-      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.4);
+    nav button {
+      flex: 1;
+      padding: 12px 6px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    nav button.active {
+      color: var(--accent);
+      background: rgba(250, 204, 21, 0.1);
+      border-top: 2px solid var(--accent);
+    }
+    nav button span.icon { font-size: 20px; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .row-between { display: flex; justify-content: space-between; align-items: center; }
+
+    .order-item {
+      background: #0b1120;
+      border-left: 4px solid var(--accent);
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      border-top: 1px solid #1e293b;
+      border-right: 1px solid #1e293b;
+      border-bottom: 1px solid #1e293b;
+    }
+    .order-item h4 { font-size: 16px; color: #fff; margin-bottom: 6px; }
+    .order-item p { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+
+    .meter-box {
+      background: #020617;
+      border: 2px solid var(--accent);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .meter-price { font-size: 38px; font-weight: 900; color: var(--green); letter-spacing: 0.5px; }
+    .meter-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #1e293b;
+    }
+    .stat-pill { background: #0f172a; padding: 10px; border-radius: 10px; }
+    .stat-pill small { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .stat-pill b { font-size: 15px; color: #fff; }
+
+    .badge { display: inline-block; padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; }
+    .badge-green { background: rgba(34,197,94,0.2); color: var(--green); }
+    .badge-yellow { background: rgba(250,204,21,0.2); color: var(--accent); }
+    .badge-red { background: rgba(239,68,68,0.2); color: var(--red); }
+
+    .driver-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #0b1120;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      border: 1px solid #1e293b;
     }
 
-    .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      z-index: 2000;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+    .pending-card {
+      background: #0b1120;
+      border: 1px solid #eab308;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-    .modal-box {
-      background: #fff;
-      border-radius: 20px;
-      padding: 22px;
+    .doc-imgs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .doc-imgs img {
       width: 100%;
-      max-width: 360px;
-      text-align: center;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #334155;
     }
+
+    .bank-card {
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      border: 1px solid #60a5fa;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+    .bank-card-num {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #fff;
+      margin: 10px 0 6px;
+      font-family: monospace;
+    }
+    .step-list { list-style: none; margin: 12px 0; }
+    .step-list li {
+      background: #0b1120;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      border-left: 3px solid var(--green);
+    }
+    .step-list li b { color: var(--accent); }
   </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <div class="brand">🚖 INSOF TAKSI</div>
-    <div class="status">24/7 Xizmat</div>
-  </div>
+<header>
+  <h1>🚖 INSOF TAKSI</h1>
+  <span>QUVA • 24/7</span>
+</header>
 
-  <div id="map"></div>
+<div class="container">
 
-  <div class="bottom-sheet">
-    <div class="drag-handle"></div>
-
-    <div class="input-group">
-      <span class="dot dot-red"></span>
-      <input type="text" id="fromInput" placeholder="Qayerdan? (Masalan: Quva markazi)" />
-    </div>
-
-    <div class="input-group">
-      <span class="dot dot-blue"></span>
-      <input type="text" id="toInput" placeholder="Qayerga borasiz?" />
-    </div>
-
-    <div class="input-group">
-      <span style="margin-right: 10px;">📞</span>
-      <input type="tel" id="phoneInput" placeholder="Telefon: +998 90 123 45 67" />
-    </div>
-
-    <div class="tariff-row">
-      <div class="tariff-card active">
-        <div class="title">🚖 Boshlanish</div>
-        <div class="price">3 000 so'm</div>
-      </div>
-      <div class="tariff-card">
-        <div class="title">🛣 Har 1 km</div>
-        <div class="price">2 900 so'm</div>
-      </div>
-      <div class="tariff-card">
-        <div class="title">⏳ Kutish</div>
-        <div class="price">3 daq bepul</div>
-      </div>
-    </div>
-
-    <div class="btn-row">
-      <a href="tel:+998507993433" class="btn btn-call">📞 Qo'ng'iroq</a>
-      <button class="btn btn-order" onclick="sendOrder()">TAKSI CHAQIRISH</button>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="statusModal">
-    <div class="modal-box">
-      <div style="font-size: 40px; margin-bottom: 10px;">✅</div>
-      <h3 style="margin-bottom: 6px; color: #111827;">Buyurtma yuborildi!</h3>
-      <p style="font-size: 14px; color: #4b5563; margin-bottom: 16px;">
-        Dispetcher va haydovchilarimiz buyurtmangizni ko'rishdi. Tez orada bog'lanamiz!
+  <div id="screen-driver" class="screen active">
+    
+    <div id="driver-login-box" class="card">
+      <h3 style="margin-bottom: 6px;">🚗 Haydovchi kirishi</h3>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+        Telefon raqam va parolingiz bilan kiring yoki yangi ariza yuboring:
       </p>
-      <button class="btn btn-order" style="width: 100%;" onclick="closeModal()">Yopish</button>
+      <label>Telefon raqam (masalan: 901234567)</label>
+      <input type="tel" id="drv-login-phone" placeholder="901234567" />
+      <label>Parol</label>
+      <input type="password" id="drv-login-pin" placeholder="****" />
+      <button class="btn btn-yellow" onclick="driverLogin()" style="margin-bottom: 10px;">KIRISH</button>
+      <button class="btn btn-blue" onclick="showDriverRegister(true)">📝 Yangi haydovchi: Ro'yxatdan o'tish</button>
+    </div>
+
+    <div id="driver-register-box" class="card" style="display: none;">
+      <div class="row-between" style="margin-bottom: 10px;">
+        <h3>📝 Haydovchi bo'lib ulanish</h3>
+        <button class="btn btn-gray btn-sm" onclick="showDriverRegister(false)">← Orqaga</button>
+      </div>
+      <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">
+        Hujjatlaringizni kiriting. Dispetcher tekshirib tasdiqlagach ish boshlashingiz mumkin:
+      </p>
+
+      <label>Ism-familiyangiz *</label>
+      <input type="text" id="reg-name" placeholder="Masalan: Alijonov Akmal" />
+
+      <label>Telefon raqamingiz (Login bo'ladi) *</label>
+      <input type="tel" id="reg-phone" placeholder="901234567" />
+
+      <label>Kirish uchun parol o'ylab toping *</label>
+      <input type="text" id="reg-pin" placeholder="Masalan: 1234" />
+
+      <label>Mashina rusumi va davlat raqami *</label>
+      <input type="text" id="reg-car" placeholder="Masalan: Cobalt 40 A 777 AA" />
+
+      <label>Haydovchilik guvohnomasi (Prava) seriya va raqami *</label>
+      <input type="text" id="reg-prava" placeholder="Masalan: AA 1234567" />
+
+      <label>Prava rasmi (ixtiyoriy, lekin tez tasdiqlanadi)</label>
+      <input type="file" id="reg-prava-img" accept="image/*" />
+
+      <label>Tex-pasport seriya va raqami *</label>
+      <input type="text" id="reg-tex" placeholder="Masalan: AAF 7654321" />
+
+      <label>Tex-pasport rasmi (ixtiyoriy)</label>
+      <input type="file" id="reg-tex-img" accept="image/*" />
+
+      <button class="btn btn-green" id="reg-submit-btn" onclick="submitDriverRegistration()">✅ ARIZANI YUBORISH</button>
+    </div>
+
+    <div id="driver-panel" style="display: none;">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <strong id="drv-name-display" style="font-size: 17px;">Haydovchi</strong>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 2px;" id="drv-car-display">Mashina</div>
+          </div>
+          <div style="text-align: right;">
+            <small style="color: var(--muted); font-size: 11px;">Balansingiz</small>
+            <div id="drv-balance-display" style="font-size: 19px; font-weight: 900; color: var(--green);">0 so'm</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 14px;">
+          <button class="btn btn-blue btn-sm" style="flex: 1;" onclick="toggleTopUpGuide()">💳 Hisobni to'ldirish</button>
+          <button class="btn btn-gray btn-sm" onclick="driverLogout()">Chiqish</button>
+        </div>
+
+        <div id="topup-guide-box" style="display: none; margin-top: 14px; border-top: 1px solid #334155; padding-top: 14px;">
+          <h4 style="color: var(--accent); margin-bottom: 4px;">💳 Balansni to'ldirish tartibi</h4>
+          <p style="font-size: 12px; color: var(--muted);">
+            Har bir yakunlangan zakazdan <b>5% firma ulushi</b> balansingizdan yechiladi. To'ldirish uchun 3 qadam:
+          </p>
+
+          <div class="bank-card">
+            <div class="row-between">
+              <span style="font-size: 11px; color: #93c5fd;">UZCARD / HUMO KARTA</span>
+              <span class="badge badge-yellow">INSOF TAKSI</span>
+            </div>
+            <div class="bank-card-num">5614 6818 8785 5280</div>
+            <div class="row-between">
+              <span style="font-size: 13px; font-weight: 700; color: #e2e8f0;">Alijonov Xurmatillo</span>
+              <button class="btn btn-yellow btn-sm" onclick="copyCardNumber()">📋 Nusxalash</button>
+            </div>
+          </div>
+
+          <ul class="step-list">
+            <li><b>1-qadam:</b> <b>"📋 Nusxalash"</b> tugmasini bosing va Click yoki Payme orqali shu kartaga pul o'tkazing.</li>
+            <li><b>2-qadam:</b> To'lov chekini skrinshot qiling.</li>
+            <li><b>3-qadam:</b> Pastdagi tugma orqali chekni Telegram'dan yuboring — hisobingiz 2 daqiqada to'ldiriladi!</li>
+          </ul>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <a href="https://t.me/+998507993433" target="_blank" class="btn btn-green btn-sm">✈️ Chek yuborish</a>
+            <a href="tel:+998507993433" class="btn btn-gray btn-sm">📞 Qo'ng'iroq</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="active-trip-box" class="card" style="display: none;">
+        <div class="row-between" style="margin-bottom: 12px;">
+          <span class="badge badge-green">FAOL BUYURTMA</span>
+          <a id="trip-call-btn" href="#" class="btn btn-blue btn-sm">📞 Mijozga telefon</a>
+        </div>
+        <p style="font-size: 15px; margin-bottom: 4px;"><b>📍 Qayerdan:</b> <span id="trip-from"></span></p>
+        <p style="font-size: 14px; color: var(--muted); margin-bottom: 14px;"><b>🏁 Qayerga:</b> <span id="trip-to"></span></p>
+
+        <div class="meter-box">
+          <small style="color: var(--muted); font-weight: 700;">JORIY YO'L HAQI</small>
+          <div class="meter-price" id="meter-total">3 000 so'm</div>
+          <div style="font-size: 12px; color: var(--accent); margin-top: 4px;">
+            Firma ulushi (5%): <span id="meter-fee">150 so'm</span>
+          </div>
+
+          <div class="meter-stats">
+            <div class="stat-pill">
+              <small>Masofa (2 900/km)</small>
+              <b id="meter-km">0.00 km</b>
+            </div>
+            <div class="stat-pill">
+              <small>Kutish (3 daq bepul)</small>
+              <b id="meter-wait">00:00 (Bepul)</b>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+          <button id="btn-wait-toggle" class="btn btn-gray" onclick="toggleWaitTimer()">⏳ Kutish</button>
+          <button id="btn-drive-toggle" class="btn btn-blue" onclick="toggleDriveGPS()">▶️ Yo'lga chiqdik</button>
+        </div>
+
+        <div style="display: flex; gap: 6px; margin-bottom: 12px;">
+          <button class="btn btn-gray btn-sm" style="flex:1;" onclick="addManualKm(0.5)">+0.5 km</button>
+          <button class="btn btn-gray btn-sm" style="flex:1;" onclick="addManualKm(1)">+1 km</button>
+          <button class="btn btn-gray btn-sm" style="flex:1;" onclick="addManualKm(5)">+5 km</button>
+        </div>
+
+        <button class="btn btn-red" onclick="finishTrip()">🏁 SAFARNI YAKUNLASH</button>
+      </div>
+
+      <div id="open-orders-section" class="card">
+        <div class="row-between" style="margin-bottom: 12px;">
+          <h3>📢 O'rtadagi zakazlar</h3>
+          <span class="badge badge-yellow">Jonli efir</span>
+        </div>
+        <div id="open-orders-list">
+          <p style="color: var(--muted); font-size: 13px; text-align: center; padding: 16px 0;">
+            Hozircha o'rtada yangi zakaz yo'q...
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
-  <script src="https://unpkg.com"></script>
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getDatabase, ref, push } from "https://gstatic.com";
+  <div id="screen-admin" class="screen">
+    <div id="admin-login-box" class="card">
+      <h3 style="margin-bottom: 6px;">👑 Dispetcher / Admin</h3>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Kirish parolini tering (parol: 7777):</p>
+      <input type="password" id="admin-pin-input" placeholder="Parol" />
+      <button class="btn btn-yellow" onclick="adminLogin()">KIRISH</button>
+    </div>
 
-    const map = L.map('map', { zoomControl: false }).setView([40.5225, 72.0725], 14);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: ''
-    }).addTo(map);
+    <div id="admin-panel" style="display: none;">
+      <div class="card" style="background: linear-gradient(135deg, #161f33, #064e3b); border-color: var(--green);">
+        <div class="row-between">
+          <div>
+            <small style="color: #a7f3d0; font-weight: 700;">FIRMA KASSASI (5% ULUSH)</small>
+            <h2 id="firma-kassa-display" style="font-size: 28px; color: #fff; margin-top: 4px;">0 so'm</h2>
+            <div style="font-size: 11px; color: #a7f3d0; margin-top: 4px;">Karta: 5614 6818 8785 5280</div>
+          </div>
+          <span style="font-size: 36px;">💰</span>
+        </div>
+      </div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDlml8iqMCJkcAil4HQ_r3o00Vmhj1Sk6w",
-      authDomain: "https://firebaseapp.com",
-      databaseURL: "https://firebasedatabase.app",
-      projectId: "insof-taksi",
-      storageBucket: "insof-taksi.firebasestorage.app",
-      messagingSenderId: "381494589230",
-      appId: "1:381494589230:web:49e75ecfe7a5830c59ecbf"
-    };
+      <div id="pending-drivers-card" class="card" style="display: none; border-color: var(--accent);">
+        <div class="row-between" style="margin-bottom: 10px;">
+          <h3 style="color: var(--accent);">🆕 Yangi haydovchi arizalari</h3>
+          <span class="badge badge-yellow" id="pending-count">0</span>
+        </div>
+        <div id="pending-drivers-list"></div>
+      </div>
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">📢 O'rtaga zakaz tashlash</h3>
+        <label>Qayerdan olib ketish kerak? (Manzil)</label>
+        <input type="text" id="adm-order-from" placeholder="Masalan: Quva dehqon bozori" />
+        <label>Qayerga boradi?</label>
+        <input type="text" id="adm-order-to" placeholder="Masalan: Farg'ona markaz" />
+        <label>Mijoz telefon raqami</label>
+        <input type="tel" id="adm-order-phone" placeholder="+998 90 123 45 67" />
+        <button class="btn btn-yellow" onclick="adminCreateOrder()">🚀 O'RTAGA TASHLASH</button>
+      </div>
 
-    window.sendOrder = () => {
-      const from = document.getElementById('fromInput').value.trim();
-      const to = document.getElementById('toInput').value.trim() || "Ko'rsatilmagan";
-      const phone = document.getElementById('phoneInput').value.trim();
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">👥 Tasdiqlangan haydovchilar</h3>
+        <div id="admin-drivers-list"></div>
+      </div>
 
-      if (!from || !phone) {
-        alert("Iltimos, manzil va telefon raqamingizni kiriting!");
-        return;
-      }
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">📋 Bajarilgan zakazlar tarixi</h3>
+        <div id="admin-history-list"></div>
+      </div>
+    </div>
+  </div>
 
-      push(ref(db, 'orders'), {
-        from,
-        to,
-        phone,
-        status: 'open',
-        createdAt: Date.now()
-      });
+</div>
 
-      document.getElementById('fromInput').value = '';
-      document.getElementById('toInput').value = '';
-      document.getElementById('statusModal').style.display = 'flex';
-    };
+<nav>
+  <button class="active" onclick="switchTab('driver', this)">
+    <span class="icon">🚗</span>
+    Haydovchi
+  </button>
+  <button onclick="switchTab('admin', this)">
+    <span class="icon">👑</span>
+    Dispetcher
+  </button>
+</nav>
 
-    window.closeModal = () => {
-      document.getElementById('statusModal').style.display = 'none';
-    };
-  </script>
-</body>
-</html>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, push, set, onValue, update, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDlml8iqMCJkcAil4HQ_r3o00Vmhj1Sk6w",
+    authDomain: "insof-taksi.firebaseapp.com",
+    databaseURL: "https://insof-taksi-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "insof-taksi",
+    storageBucket: "insof-taksi.firebasestorage.app",
+    messagingSenderId: "381494589230",
+    appId: "1:381494589230:web:49e75ecfe7a5830c59ecbf"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const START_PRICE = 3000;
+  const KM_PRICE = 2900;
+  const FREE_WAIT_SEC = 180;
+  const WAIT_MIN_PRICE = 400;
+  const FIRMA_PERCENT = 0.05;
+
+  let currentDriverPhone = localStorage.getItem("insof_drv_phone") || null;
+  let currentDriverData = null;
+  let activeOrderId = null;
+
+  let tripKm = 0;
+  let waitSeconds = 0;
+  let waitInterval = null;
+  let gpsWatchId = null;
+  let lastCoords = null;
+  let isDriving = false;
+
+  window.switchTab = (tab, btn) => {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("screen-" + tab).classList.add("active");
+    btn.classList.add("active");
+  };
+
+  const formatSum = (num) => Math.round(num).toLocaleString("uz-UZ") + " so'm";
+
+  window.showDriverRegister = (show) => {
+    document.getElementById("driver-login-box").style.display = show ? "none" : "block";
+    document.getElementById("driver-register-box").style.display = show ? "block" : "none";
+  };
+
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve("");
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.6));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.submitDriverRegistration = async () => {
+    const name = document.getElementById("reg-name").value.trim();
+    const phone = document.getElementById("reg-phone").value.trim().replace(/\D/g, "");
+    const pin = document.getElementById("reg-pin").value.trim();
+    const car = document.getElementById("reg-car").value.trim();
+    const prava = document.getElementById("reg-prava").value.trim();
+    const tex = document.getElementById("reg-tex").value.trim();
+
+    if (!name || !phone || !pin || !car || !prava || !tex) {
+      alert("Iltimos, barcha yulduzchali (*) maydonlarni to'ldiring!");
+      return;
+    }
+
+    const btn = document.get
