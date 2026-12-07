@@ -13,23 +13,23 @@ jobs:
       - name: Fayllarni olish
         uses: actions/checkout@v4
 
-      - name: Java 21 o'rnatish
+      - name: Java 17 o'rnatish
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
       - name: Node.js o'rnatish
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Capacitor orqali Android loyiha tuzish
+      - name: Capacitor 6 orqali Android loyiha tuzish
         run: |
           mkdir www
           cp index.html www/
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2
           npx cap init "Insof Taksi" "uz.insoftaksi.app" --web-dir www
           npx cap add android
           npx cap sync
