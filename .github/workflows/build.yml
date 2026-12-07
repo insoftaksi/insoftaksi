@@ -13,11 +13,11 @@ jobs:
       - name: Fayllarni olish
         uses: actions/checkout@v4
 
-      - name: Java 17 o'rnatish
+      - name: Java 21 o'rnatish
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Node.js o'rnatish
         uses: actions/setup-node@v4
